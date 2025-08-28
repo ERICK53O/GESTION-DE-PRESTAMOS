@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Préstamos - ITSC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --secondary: #6c757d;
+            --success: #198754;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .login-card {
+            width: 100%;
+            max-width: 450px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        .user-type-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 0.8rem;
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+        }
+        
+        .card {
+            transition: transform 0.3s;
+            margin-bottom: 20px;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .section-title {
+            border-left: 5px solid var(--primary);
+            padding-left: 15px;
+            margin: 30px 0;
+        }
+        
+        footer {
+            background-color: var(--light);
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+        
+        .admin-panel {
+            display: none;
+            background-color: var(--light);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .tab-content {
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .nav-tabs .nav-link.active {
+            font-weight: bold;
+            background-color: white;
+            border-bottom: 3px solid var(--primary);
+        }
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-inactive {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .scanner-container {
+            width: 100%;
+            height: 300px;
+            background-color: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        
+        .scanner-container:hover {
+            background-color: #e9ecef;
+        }
+        
+        .equipment-card {
+            border-left: 4px solid var(--primary);
+        }
+        
+        .equipment-card.inactive {
+            border-left: 4px solid var(--danger);
+        }
+        
+        .user-info {
+            background-color: var(--light);
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .main-content {
+            display: none;
+        }
+        
+        .availability-check {
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .available {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .not-available {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .password-hint {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Section -->
+    <div id="loginSection" class="login-container">
+        <div class="login-card">
+            <div class="card">
+                <div class="card-header bg-primary text-white text-center position-relative">
+                    <h4 class="mb-0"><i class="fas fa-lock me-2"></i> Iniciar Sesión</h4>
+                    <span class="user-type-badge badge bg-info" id="userTypeIndicator">Seleccione tipo</span>
+                </div>
+                <div class="card-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Nombre completo</label>
+                            <input type="text" class="form-control" id="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Contraseña</label>
+                            <input type="password" class="form-control" id="password" required 
+                                   placeholder="Ingrese su contraseña según su tipo de usuario">
+                            <div class="password-hint">
+                                <strong>Universidad:</strong> 
+                                <ul class="mb-0 mt-1 ps-3">
+                                    <li>ITSC <span class="text-success">Instituto tecnologico Superior de comalcalco Tabasco </li>
+                                 
+                                </ul>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-sign-in-alt me-2"></i> Ingresar
+                        </button>
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <small class="text-muted">¿Problemas para ingresar? Contacta a soporte</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content (oculto inicialmente) -->
+    <div id="mainContent" class="main-content">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+            <div class="container">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-laptop-house me-2"></i>
+                    ITSC Préstamos
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#solicitud"><i class="fas fa-hand-holding-usd me-1"></i> Solicitar Préstamo</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#admin"><i class="fas fa-user-cog me-1"></i> Administración</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#soporte"><i class="fas fa-headset me-1"></i> Soporte</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt me-1"></i> Cerrar Sesión</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container">
+                <h1 class="display-4">Sistema de Préstamos de Equipos ITSC</h1>
+                <p class="lead">Solicita y administra el préstamo de equipos tecnológicos del instituto</p>
+                <div class="user-info d-inline-block">
+                    <span id="userWelcome">Bienvenido, </span>
+                    <span id="userTypeBadge" class="badge bg-primary ms-2"></span>
+                </div>
+                <br>
+                <a href="#solicitud" class="btn btn-primary btn-lg mt-3"><i class="fas fa-hand-holding-usd me-2"></i> Solicitar un préstamo</a>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <div class="container my-5">
+            <!-- Solicitud de Préstamo -->
+            <section id="solicitud">
+                <h2 class="section-title">Solicitud de Préstamo</h2>
+                
+                <!-- Información del usuario logueado -->
+                <div class="card mb-4" id="userInfoCard">
+                    <div class="card-body">
+                        <h5><i class="fas fa-user me-2"></i> Información del Usuario</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Nombre:</strong> <span id="infoNombre"></span></p>
+                                <p><strong>Tipo:</strong> <span id="infoTipo"></span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>ID:</strong> <span id="infoID"></span></p>
+                                <p><strong>Estado:</strong> <span id="infoEstado" class="badge bg-success">Activo</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-users me-2"></i> Formulario de Préstamo</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="loanForm">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="equipo" class="form-label">Equipo a solicitar *</label>
+                                    <select class="form-select" id="equipo" required onchange="checkAvailability()">
+                                        <option value="">Selecciona un equipo</option>
+                                        <option value="laptop_hp">Laptop HP EliteBook</option>
+                                        <option value="proyector_epson">Proyector Epson</option>
+                                        <option value="tableta_wacom">Tableta gráfica Wacom</option>
+                                        <option value="camara_canon">Cámara Canon EOS</option>
+                                    </select>
+                                    <div id="availabilityResult" class="availability-check"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="horas" class="form-label">Horas de uso *</label>
+                                    <input type="number" class="form-control" id="horas" min="1" max="24" required>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="fechaEntrega" class="form-label">Fecha de entrega *</label>
+                                    <input type="datetime-local" class="form-control" id="fechaEntrega" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="fechaDevolucion" class="form-label">Fecha de devolución *</label>
+                                    <input type="datetime-local" class="form-control" id="fechaDevolucion" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="proposito" class="form-label">Propósito del préstamo *</label>
+                                <textarea class="form-control" id="proposito" rows="3" required></textarea>
+                            </div>
+                            
+                            <!-- Campos específicos para alumnos -->
+                            <div id="alumnoFields">
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <label for="carrera" class="form-label">Carrera *</label>
+                                        <input type="text" class="form-control" id="carrera" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="grado" class="form-label">Semestre *</label>
+                                        <input type="text" class="form-control" id="semestre" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="grupo" class="form-label">Grupo *</label>
+                                        <input type="text" class="form-control" id="grupo" required>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="aula" class="form-label">Aula *</label>
+                                        <input type="text" class="form-control" id="aula" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="materia" class="form-label">Materia *</label>
+                                        <input type="text" class="form-control" id="materia" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="maestro" class="form-label">Nombre del maestro *</label>
+                                    <input type="text" class="form-control" id="maestro" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Campos específicos para docentes/personal -->
+                            <div id="docentePersonalFields">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="departamento" class="form-label">Departamento/Área *</label>
+                                        <input type="text" class="form-control" id="departamento" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="proyecto" class="form-label">Proyecto/Actividad *</label>
+                                        <input type="text" class="form-control" id="proyecto" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="responsable" class="form-label">Persona responsable *</label>
+                                    <input type="text" class="form-control" id="responsable" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="terminos" required>
+                                <label class="form-check-label" for="terminos">
+                                    Acepto los términos y condiciones del préstamo de equipos
+                                </label>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-2"></i> Enviar solicitud
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Panel de Administración (solo para admin) -->
+            <section id="admin" class="mt-5">
+                <h2 class="section-title">Acceso Administrativo</h2>
+                
+                <!-- Panel de administración (oculto inicialmente) -->
+                <div id="adminPanel" class="admin-panel mt-4">
+                    <h3 class="mb-4"><i class="fas fa-tachometer-alt me-2"></i> Panel de Administración</h3>
+                    
+                    <ul class="nav nav-tabs" id="adminTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="inventory-tab" data-bs-toggle="tab" data-bs-target="#inventory" type="button" role="tab">Inventario</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="scanner-tab" data-bs-toggle="tab" data-bs-target="#scanner" type="button" role="tab">Escanear Credencial</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="authorize-tab" data-bs-toggle="tab" data-bs-target="#authorize" type="button" role="tab">Autorizar Préstamos</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">Historial</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="loaned-tab" data-bs-toggle="tab" data-bs-target="#loaned" type="button" role="tab">Equipos Prestados</button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content" id="adminTabsContent">
+                        <!-- Pestaña de Inventario -->
+                        <div class="tab-pane fade show active" id="inventory" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h4><i class="fas fa-boxes me-2"></i> Gestión de Inventario</h4>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addEquipmentModal">
+                                    <i class="fas fa-plus me-2"></i> Agregar Equipo
+                                </button>
+                            </div>
+                            
+                            <div class="row" id="equipmentList">
+                                <!-- Los equipos se cargarán dinámicamente -->
+                            </div>
+                        </div>
+                        
+                        <!-- Pestaña de Escáner -->
+                        <div class="tab-pane fade" id="scanner" role="tabpanel">
+                            <h4 class="mb-4"><i class="fas fa-id-card me-2"></i> Escáner de Credencial</h4>
+                            
+                            <div class="scanner-container" id="scannerContainer">
+                                <i class="fas fa-camera fa-3x text-secondary mb-3"></i>
+                                <p>Haga clic para activar la cámara y escanear credencial</p>
+                            </div>
+                            
+                            <div class="card" id="scannerResult" style="display: none;">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0">Credencial Verificada</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="userData">
+                                        <!-- Los datos del usuario se mostrarán aquí -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Pestaña de Autorización -->
+                        <div class="tab-pane fade" id="authorize" role="tabpanel">
+                            <h4 class="mb-4"><i class="fas fa-check-circle me-2"></i> Autorizar Préstamos</h4>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Solicitante</th>
+                                            <th>Equipo</th>
+                                            <th>Fecha/Hora</th>
+                                            <th>Duración</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="loanRequests">
+                                        <!-- Las solicitudes se cargarán dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Pestaña de Historial -->
+                        <div class="tab-pane fade" id="history" role="tabpanel">
+                            <h4 class="mb-4"><i class="fas fa-history me-2"></i> Historial de Préstamos</h4>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>ID Préstamo</th>
+                                            <th>Solicitante</th>
+                                            <th>Equipo</th>
+                                            <th>Fecha Préstamo</th>
+                                            <th>Fecha Devolución</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="loanHistory">
+                                        <!-- El historial se cargará dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Pestaña de Equipos Prestados -->
+                        <div class="tab-pane fade" id="loaned" role="tabpanel">
+                            <h4 class="mb-4"><i class="fas fa-laptop me-2"></i> Equipos Prestados Actualmente</h4>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>ID Préstamo</th>
+                                            <th>Solicitante</th>
+                                            <th>Equipo</th>
+                                            <th>Fecha Préstamo</th>
+                                            <th>Fecha Devolución</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="currentLoans">
+                                        <!-- Los préstamos actuales se cargarán dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Soporte -->
+            <section id="soporte" class="mt-5">
+                <h2 class="section-title">Soporte Técnico</h2>
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-headset me-2"></i> ¿Necesitas ayuda?</h5>
+                        <p class="card-text">Si tienes problemas con el sistema o necesitas asistencia, contacta al área de soporte:</p>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><i class="fas fa-phone me-2"></i> Teléfono: (9331301687)</li>
+                            <li class="list-group-item"><i class="fas fa-envelope me-2"></i> Email: soporte@itsc.edu.mx</li>
+                            <li class="list-group-item"><i class="fas fa-clock me-2"></i> Horario: Lunes a Viernes de 8:00 am a 6:00 pm</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-light text-center">
+            <div class="container">
+                <p class="mb-0">Sistema de Préstamos ITSC &copy; 2023</p>
+                <p class="text-muted">Instituto Tecnológico Superior de Cajeme</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal para agregar equipo (admin) -->
+    <div class="modal fade" id="addEquipmentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-plus me-2"></i> Agregar Nuevo Equipo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addEquipmentForm">
+                        <div class="mb-3">
+                            <label for="equipoNombre" class="form-label">Nombre del equipo *</label>
+                            <input type="text" class="form-control" id="equipoNombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="equipoInventario" class="form-label">Número de inventario *</label>
+                            <input type="text" class="form-control" id="equipoInventario" required>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="equipoActivo" checked>
+                                <label class="form-check-label" for="equipoActivo">Equipo activo para préstamo</label>
+                            </div>
+                        </div>
+                        <div class="mb-3" id="razonInactivoContainer" style="display: none;">
+                            <label for="equipoRazon" class="form-label">Razón de inactividad</label>
+                            <textarea class="form-control" id="equipoRazon" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="addEquipment()">Agregar Equipo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Datos de ejemplo para simular la base de datos
+        let equipment = [
+            { id: 1, name: "Laptop HP EliteBook", inventoryNumber: "ITSC-LAP-001", active: true, reason: "", available: true },
+            { id: 2, name: "Proyector Epson", inventoryNumber: "ITSC-PRO-002", active: true, reason: "", available: false },
+            { id: 3, name: "Tableta gráfica Wacom", inventoryNumber: "ITSC-TAB-003", active: false, reason: "En mantenimiento", available: false },
+            { id: 4, name: "Cámara Canon EOS", inventoryNumber: "ITSC-CAM-004", active: true, reason: "", available: true }
+        ];
+
+        let loanRequests = [];
+        let currentLoans = [];
+        let loanHistory = [];
+        
+        // Información del usuario actual
+        let currentUser = null;
+
+        // Detectar tipo de usuario mientras escribe la contraseña
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const indicator = document.getElementById('userTypeIndicator');
+            
+            if (password.startsWith('TE') || password.startsWith('te')) {
+                indicator.textContent = 'Alumno';
+                indicator.className = 'user-type-badge badge bg-success';
+            } else if (password.startsWith('DC') || password.startsWith('dc')) {
+                indicator.textContent = 'Docente';
+                indicator.className = 'user-type-badge badge bg-primary';
+            } else if (password.startsWith('PI') || password.startsWith('pi')) {
+                indicator.textContent = 'Personal';
+                indicator.className = 'user-type-badge badge bg-warning';
+            } else if (password === 'admin') {
+                indicator.textContent = 'Administrador';
+                indicator.className = 'user-type-badge badge bg-danger';
+            } else {
+                indicator.textContent = 'Seleccione tipo';
+                indicator.className = 'user-type-badge badge bg-info';
+            }
+        });
+
+        // Función para manejar el login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                alert('Por favor, complete todos los campos.');
+                return;
+            }
+            
+            // Determinar el tipo de usuario según la contraseña
+            let userType, userName, userID;
+            
+            if (password.startsWith('TE') || password.startsWith('te')) {
+                userType = 'alumno';
+                userName = username;
+                userID = password;
+            } else if (password.startsWith('DC') || password.startsWith('dc')) {
+                userType = 'docente';
+                userName = username;
+                userID = password;
+            } else if (password.startsWith('PI') || password.startsWith('pi')) {
+                userType = 'personal';
+                userName = username;
+                userID = password;
+            } else if (password === 'admin') {
+                userType = 'admin';
+                userName = 'Administrador';
+                userID = 'admin';
+            } else {
+                alert('Contraseña no válida. Debe comenzar con TE (alumno), DC (docente), PI (personal) o ser "admin" (administrador).');
+                return;
+            }
+            
+            // Simular autenticación
+            if (password.length >= 4) {
+                // Guardar información del usuario
+                currentUser = {
+                    type: userType,
+                    name: userName,
+                    id: userID
+                };
+                
+                // Ocultar login y mostrar contenido principal
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                
+                // Actualizar interfaz según tipo de usuario
+                updateUIForUserType();
+                
+                // Si es administrador, mostrar panel de administración
+                if (userType === 'admin') {
+                    document.getElementById('adminPanel').style.display = 'block';
+                    loadAdminData();
+                }
+                
+                // Scroll a la sección de solicitud
+                document.getElementById('solicitud').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                alert('La contraseña debe tener al menos 4 caracteres.');
+            }
+        });
+
+        // Función para verificar disponibilidad de equipos
+        function checkAvailability() {
+            const equipoSelect = document.getElementById('equipo');
+            const availabilityResult = document.getElementById('availabilityResult');
+            
+            if (!equipoSelect.value) {
+                availabilityResult.style.display = 'none';
+                return;
+            }
+            
+            // Buscar el equipo seleccionado
+            const equipo = equipment.find(e => e.name.toLowerCase().includes(equipoSelect.value));
+            
+            if (equipo) {
+                availabilityResult.style.display = 'block';
+                if (equipo.available) {
+                    availabilityResult.className = 'availability-check available';
+                    availabilityResult.innerHTML = `<i class="fas fa-check-circle me-2"></i> Equipo disponible para préstamo`;
+                } else {
+                    availabilityResult.className = 'availability-check not-available';
+                    availabilityResult.innerHTML = `<i class="fas fa-times-circle me-2"></i> Equipo no disponible. ${equipo.reason || 'En préstamo actualmente'}`;
+                }
+            } else {
+                availabilityResult.style.display = 'none';
+            }
+        }
+
+        // Función para actualizar la UI según el tipo de usuario
+        function updateUIForUserType() {
+            if (!currentUser) return;
+            
+            // Actualizar información de bienvenida
+            document.getElementById('userWelcome').textContent = 'Bienvenido, ' + currentUser.name;
+            document.getElementById('userTypeBadge').textContent = currentUser.type.toUpperCase();
+            
+            // Actualizar información del usuario
+            document.getElementById('infoNombre').textContent = currentUser.name;
+            document.getElementById('infoTipo').textContent = currentUser.type;
+            document.getElementById('infoID').textContent = currentUser.id;
+            
+            // Mostrar/ocultar campos según el tipo de usuario
+            if (currentUser.type === 'alumno') {
+                document.getElementById('alumnoFields').style.display = 'block';
+                document.getElementById('docentePersonalFields').style.display = 'none';
+            } else {
+                document.getElementById('alumnoFields').style.display = 'none';
+                document.getElementById('docentePersonalFields').style.display = 'block';
+            }
+            
+            // Ocultar sección de admin para usuarios no administradores
+            if (currentUser.type !== 'admin') {
+                document.getElementById('admin').style.display = 'none';
+            } else {
+                document.getElementById('admin').style.display = 'block';
+            }
+        }
+
+        // Función para cerrar sesión
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            currentUser = null;
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('userTypeIndicator').textContent = 'Seleccione tipo';
+            document.getElementById('userTypeIndicator').className = 'user-type-badge badge bg-info';
+        });
+
+        // Toggle razón de inactividad
+        document.getElementById('equipoActivo').addEventListener('change', function() {
+            document.getElementById('razonInactivoContainer').style.display = this.checked ? 'none' : 'block';
+        });
+
+        // Cargar datos del admin
+        function loadAdminData() {
+            loadEquipment();
+            loadLoanRequests();
+            loadCurrentLoans();
+            loadLoanHistory();
+        }
+
+        // Cargar equipos
+        function loadEquipment() {
+            const equipmentList = document.getElementById('equipmentList');
+            equipmentList.innerHTML = '';
+            
+            equipment.forEach(item => {
+                const statusClass = item.active ? 'status-active' : 'status-inactive';
+                const statusText = item.active ? 'Activo' : 'Inactivo';
+                
+                equipmentList.innerHTML += `
+                    <div class="col-md-6">
+                        <div class="card equipment-card ${item.active ? '' : 'inactive'}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h5 class="card-title">${item.name}</h5>
+                                    <span class="status-badge ${statusClass}">${statusText}</span>
+                                </div>
+                                <p class="card-text">Número de inventario: ${item.inventoryNumber}</p>
+                                <p class="card-text">Disponible: ${item.available ? '<span class="text-success">Sí</span>' : '<span class="text-danger">No</span>'}</p>
+                                ${!item.active ? `<p class="card-text text-danger"><strong>Razón:</strong> ${item.reason}</p>` : ''}
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="editEquipment(${item.id})">Editar</button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteEquipment(${item.id})">Eliminar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Agregar equipo
+        function addEquipment() {
+            const name = document.getElementById('equipoNombre').value;
+            const inventoryNumber = document.getElementById('equipoInventario').value;
+            const active = document.getElementById('equipoActivo').checked;
+            const reason = document.getElementById('equipoRazon').value;
+            
+            if (!name || !inventoryNumber) {
+                alert('Por favor, complete todos los campos obligatorios.');
+                return;
+            }
+            
+            const newId = equipment.length > 0 ? Math.max(...equipment.map(e => e.id)) + 1 : 1;
+            equipment.push({
+                id: newId,
+                name,
+                inventoryNumber,
+                active,
+                available: active, // Por defecto, si está activo está disponible
+                reason: active ? '' : reason
+            });
+            
+            // Cerrar modal y actualizar lista
+            bootstrap.Modal.getInstance(document.getElementById('addEquipmentModal')).hide();
+            loadEquipment();
+            
+            alert('Equipo agregado correctamente.');
+        }
+
+        // Envío de solicitud de préstamo
+        document.getElementById('loanForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!currentUser) {
+                alert('Debe iniciar sesión primero.');
+                return;
+            }
+            
+            // Verificar disponibilidad del equipo
+            const equipoSelect = document.getElementById('equipo');
+            const equipo = equipment.find(e => e.name.toLowerCase().includes(equipoSelect.value));
+            
+            if (!equipo || !equipo.available) {
+                alert('El equipo seleccionado no está disponible para préstamo. Por favor, seleccione otro equipo.');
+                return;
+            }
+            
+            // Aquí iría la lógica para enviar la solicitud
+            alert('Solicitud enviada correctamente. Será revisada por el administrador.');
+            
+            // Simular agregar a solicitudes pendientes
+            const requestId = loanRequests.length + 1;
+            loanRequests.push({
+                id: requestId,
+                user: currentUser.name,
+                userId: currentUser.id,
+                userType: currentUser.type,
+                equipment: equipoSelect.options[equipoSelect.selectedIndex].text,
+                date: new Date().toLocaleString(),
+                status: 'pendiente'
+            });
+            
+            // Marcar equipo como no disponible
+            equipo.available = false;
+            
+            // Resetear formulario
+            this.reset();
+            
+            // Establecer fechas por defecto
+            setDefaultDates();
+            
+            // Ocultar resultado de disponibilidad
+            document.getElementById('availabilityResult').style.display = 'none';
+        });
+
+        // Cargar solicitudes de préstamo
+        function loadLoanRequests() {
+            const loanRequestsElement = document.getElementById('loanRequests');
+            loanRequestsElement.innerHTML = '';
+            
+            if (loanRequests.length === 0) {
+                loanRequestsElement.innerHTML = '<tr><td colspan="5" class="text-center">No hay solicitudes pendientes</td></tr>';
+                return;
+            }
+            
+            loanRequests.forEach(request => {
+                loanRequestsElement.innerHTML += `
+                    <tr>
+                        <td>${request.user} (${request.userType})</td>
+                        <td>${request.equipment}</td>
+                        <td>${request.date}</td>
+                        <td>4 horas</td>
+                        <td>
+                            <button class="btn btn-sm btn-success me-1" onclick="approveRequest(${request.id})">Aprobar</button>
+                            <button class="btn btn-sm btn-danger" onclick="rejectRequest(${request.id})">Rechazar</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Cargar préstamos actuales
+        function loadCurrentLoans() {
+            const currentLoansElement = document.getElementById('currentLoans');
+            currentLoansElement.innerHTML = '';
+            
+            if (currentLoans.length === 0) {
+                currentLoansElement.innerHTML = '<tr><td colspan="6" class="text-center">No hay equipos prestados actualmente</td></tr>';
+                return;
+            }
+            
+            currentLoans.forEach(loan => {
+                currentLoansElement.innerHTML += `
+                    <tr>
+                        <td>${loan.id}</td>
+                        <td>${loan.borrower}</td>
+                        <td>${loan.equipment}</td>
+                        <td>${loan.loanDate}</td>
+                        <td>${loan.returnDate}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="markReturned(${loan.id})">Marcar devuelto</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Cargar historial de préstamos
+        function loadLoanHistory() {
+            const loanHistoryElement = document.getElementById('loanHistory');
+            loanHistoryElement.innerHTML = '';
+            
+            if (loanHistory.length === 0) {
+                loanHistoryElement.innerHTML = '<tr><td colspan="6" class="text-center">No hay historial de préstamos</td></tr>';
+                return;
+            }
+            
+            loanHistory.forEach(loan => {
+                loanHistoryElement.innerHTML += `
+                    <tr>
+                        <td>${loan.id}</td>
+                        <td>${loan.borrower}</td>
+                        <td>${loan.equipment}</td>
+                        <td>${loan.loanDate}</td>
+                        <td>${loan.returnDate}</td>
+                        <td><span class="badge bg-success">Completado</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Simular funcionalidad de escáner
+        document.getElementById('scannerContainer').addEventListener('click', function() {
+            document.getElementById('scannerResult').style.display = 'block';
+            document.getElementById('userData').innerHTML = `
+                <div class="text-center">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <h5>Credencial verificada</h5>
+                    <p>Usuario: Juan Pérez Hernández</p>
+                    <p>Matrícula: 19131000</p>
+                    <p>Carrera: Ingeniería en Sistemas</p>
+                    <p>Estado: Activo</p>
+                </div>
+            `;
+        });
+
+        // Aprobar solicitud
+        function approveRequest(requestId) {
+            const request = loanRequests.find(req => req.id === requestId);
+            if (!request) return;
+            
+            // Generar código de préstamo
+            const loanCode = `PREST-${Math.floor(1000 + Math.random() * 9000)}`;
+            
+            // Mover a préstamos actuales
+            currentLoans.push({
+                id: currentLoans.length + 1,
+                borrower: request.user,
+                equipment: request.equipment,
+                loanDate: new Date().toLocaleString(),
+                returnDate: new Date(Date.now() + 4 * 60 * 60 * 1000).toLocaleString(), // 4 horas después
+                code: loanCode
+            });
+            
+            alert(`Solicitud ${requestId} aprobada. Se ha generado el código de préstamo: ${loanCode}`);
+            
+            // Eliminar de solicitudes pendientes
+            loanRequests = loanRequests.filter(req => req.id !== requestId);
+            loadLoanRequests();
+            loadCurrentLoans();
+        }
+
+        // Rechazar solicitud
+        function rejectRequest(requestId) {
+            const request = loanRequests.find(req => req.id === requestId);
+            if (!request) return;
+            
+            // Encontrar el equipo y marcarlo como disponible nuevamente
+            const equipo = equipment.find(e => e.name === request.equipment);
+            if (equipo) {
+                equipo.available = true;
+            }
+            
+            alert(`Solicitud ${requestId} rechazada.`);
+            
+            // Eliminar de solicitudes pendientes
+            loanRequests = loanRequests.filter(req => req.id !== requestId);
+            loadLoanRequests();
+        }
+
+        // Establecer fechas por defecto en el formulario
+        function setDefaultDates() {
+            const now = new Date();
+            const returnDate = new Date(now.getTime() + 2 * 60 * 60 * 1000); // 2 horas después
+            
+            document.getElementById('fechaEntrega').value = formatDateTime(now);
+            document.getElementById('fechaDevolucion').value = formatDateTime(returnDate);
+            document.getElementById('horas').value = 2;
+        }
+
+        function formatDateTime(date) {
+            return date.toISOString().slice(0, 16);
+        }
+
+        // Inicializar fechas al cargar la página
+        window.addEventListener('load', function() {
+            setDefaultDates();
+        });
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Préstamos - ITSC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --secondary: #6c757d;
+            --success: #198754;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .login-card {
+            width: 100%;
+            max-width: 450px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        .user-type-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 0.8rem;
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+        }
+        
+        .card {
+            transition: transform 0.3s;
+            margin-bottom: 20px;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .section-title {
+            border-left: 5px solid var(--primary);
+            padding-left: 15px;
+            margin: 30px 0;
+        }
+        
+        footer {
+            background-color: var(--light);
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+        
+        .admin-panel {
+            display: none;
+            background-color: var(--light);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .tab-content {
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .nav-tabs .nav-link.active {
+            font-weight: bold;
+            background-color: white;
+            border-bottom: 3px solid var(--primary);
+        }
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-inactive {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .scanner-container {
+            width: 100%;
+            height: 300px;
+            background-color: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        
+        .scanner-container:hover {
+            background-color: #e9ecef;
+        }
+        
+        .equipment-card {
+            border-left: 4px solid var(--primary);
+        }
+        
+        .equipment-card.inactive {
+            border-left: 4px solid var(--danger);
+        }
+        
+        .user-info {
+            background-color: var(--light);
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .main-content {
+            display: none;
+        }
+        
+        .availability-check {
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .available {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .not-available {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .password-hint {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Section -->
+    <div id="loginSection" class="login-container">
+        <div class="login-card">
+            <div class="card">
+                <div class="card-header bg-primary text-white text-center position-relative">
+                    <h4 class="mb-0"><i class="fas fa-lock me-2"></i> Iniciar Sesión</h4>
+                    <span class="user-type-badge badge bg-info" id="userTypeIndicator">Seleccione tipo</span>
+                </div>
+                <div class="card-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Nombre completo</label>
+                            <input type="text" class="form-control" id="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Contraseña</label>
+                            <input type="password" class="form-control" id="password" required 
+                                   placeholder="Ingrese su contraseña según su tipo de usuario">
+                            <div class="password-hint">
+                                <strong>Hint:</strong> 
+                                <ul class="mb-0 mt-1 ps-3">
+                                    <li>Alumnos: <span class="text-success">TE</span> + número de matrícula</li>
+                                    <li>Docentes: <span class="text-primary">DC</span> + número de empleado</li>
+                                    <li>Personal: <span class="text-warning">PI</span> + número de empleado</li>
+                                    <li>Administrador: <span class="text-danger">admin</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-sign-in-alt me-2"></i> Ingresar
+                        </button>
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <small class="text-muted">¿Problemas para ingresar? Contacta a soporte</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content (oculto inicialmente) -->
+    <div id="mainContent" class="main-content">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+            <div class="container">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-laptop-house me-2"></i>
+                    ITSC Préstamos
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#solicitud"><i class="fas fa-hand-holding-usd me-1"></i> Solicitar Préstamo</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#admin"><i class="fas fa-user-cog me-1"></i> Administración</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#soporte"><i class="fas fa-headset me-1"></i> Soporte</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt me-1"></i> Cerrar Sesión</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container">
+                <h1 class="display-4">Sistema de Préstamos de Equipos ITSC</h1>
+                <p class="lead">Solicita y administra el préstamo de equipos tecnológicos del instituto</p>
+                <div class="user-info d-inline-block">
+                    <span id="userWelcome">Bienvenido, </span>
+                    <span id="userTypeBadge" class="badge bg-primary ms-2"></span>
+                </div>
+                <br>
+                <a href="#solicitud" class="btn btn-primary btn-lg mt-3"><i class="fas fa-hand-holding-usd me-2"></i> Solicitar un préstamo</a>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <div class="container my-5">
+            <!-- Solicitud de Préstamo -->
+            <section id="solicitud">
+                <h2 class="section-title">Solicitud de Préstamo</h2>
+                
+                <!-- Información del usuario logueado -->
+                <div class="card mb-4" id="userInfoCard">
+                    <div class="card-body">
+                        <h5><i class="fas fa-user me-2"></i> Información del Usuario</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Nombre:</strong> <span id="infoNombre"></span></p>
+                                <p><strong>Tipo:</strong> <span id="infoTipo"></span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>ID:</strong> <span id="infoID"></span></p>
+                                <p><strong>Estado:</strong> <span id="infoEstado" class="badge bg-success">Activo</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-users me-2"></i> Formulario de Préstamo</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="loanForm">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="equipo" class="form-label">Equipo a solicitar *</label>
+                                    <select class="form-select" id="equipo" required onchange="checkAvailability()">
+                                        <option value="">Selecciona un equipo</option>
+                                        <option value="laptop_hp">Laptop HP EliteBook</option>
+                                        <option value="proyector_epson">Proyector Epson</option>
+                                        <option value="tableta_wacom">Tableta gráfica Wacom</option>
+                                        <option value="camara_canon">Cámara Canon EOS</option>
+                                    </select>
+                                    <div id="availabilityResult" class="availability-check"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="horas" class="form-label">Horas de uso *</label>
+                                    <input type="number" class="form-control" id="horas" min="1" max="24" required>
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="fechaEntrega" class="form-label">Fecha de entrega *</label>
+                                    <input type="datetime-local" class="form-control" id="fechaEntrega" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="fechaDevolucion" class="form-label">Fecha de devolución *</label>
+                                    <input type="datetime-local" class="form-control" id="fechaDevolucion" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="proposito" class="form-label">Propósito del préstamo *</label>
+                                <textarea class="form-control" id="proposito" rows="3" required></textarea>
+                            </div>
+                            
+                            <!-- Campos específicos para alumnos -->
+                            <div id="alumnoFields">
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <label for="carrera" class="form-label">Carrera *</label>
+                                        <input type="text" class="form-control" id="carrera" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="grado" class="form-label">Grado *</label>
+                                        <input type="text" class="form-control" id="grado" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="grupo" class="form-label">Grupo *</label>
+                                        <input type="text" class="form-control" id="grupo" required>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="aula" class="form-label">Aula *</label>
+                                        <input type="text" class="form-control" id="aula" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="materia" class="form-label">Materia *</label>
+                                        <input type="text" class="form-control" id="materia" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="maestro" class="form-label">Nombre del maestro *</label>
+                                    <input type="text" class="form-control" id="maestro" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Campos específicos para docentes/personal -->
+                            <div id="docentePersonalFields">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="departamento" class="form-label">Departamento/Área *</label>
+                                        <input type="text" class="form-control" id="departamento" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="proyecto" class="form-label">Proyecto/Actividad *</label>
+                                        <input type="text" class="form-control" id="proyecto" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="responsable" class="form-label">Persona responsable *</label>
+                                    <input type="text" class="form-control" id="responsable" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="terminos" required>
+                                <label class="form-check-label" for="terminos">
+                                    Acepto los términos y condiciones del préstamo de equipos
+                                </label>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-2"></i> Enviar solicitud
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Panel de Administración (solo para admin) -->
+            <section id="admin" class="mt-5">
+                <h2 class="section-title">Acceso Administrativo</h2>
+                
+                <!-- Panel de administración (oculto inicialmente) -->
+                <div id="adminPanel" class="admin-panel mt-4">
+                    <h3 class="mb-4"><i class="fas fa-tachometer-alt me-2"></i> Panel de Administración</h3>
+                    
+                    <ul class="nav nav-tabs" id="adminTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="inventory-tab" data-bs-toggle="tab" data-bs-target="#inventory" type="button" role="tab">Inventario</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="scanner-tab" data-bs-toggle="tab" data-bs-target="#scanner" type="button" role="tab">Escanear Credencial</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="authorize-tab" data-bs-toggle="tab" data-bs-target="#authorize" type="button" role="tab">Autorizar Préstamos</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">Historial</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="loaned-tab" data-bs-toggle="tab" data-bs-target="#loaned" type="button" role="tab">Equipos Prestados</button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content" id="adminTabsContent">
+                        <!-- Pestaña de Inventario -->
+                        <div class="tab-pane fade show active" id="inventory" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h4><i class="fas fa-boxes me-2"></i> Gestión de Inventario</h4>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addEquipmentModal">
+                                    <i class="fas fa-plus me-2"></i> Agregar Equipo
+                                </button>
+                            </div>
+                            
+                            <div class="row" id="equipmentList">
+                                <!-- Los equipos se cargarán dinámicamente -->
+                            </div>
+                        </div>
+                        
+                        <!-- Pestaña de Escáner -->
+                        <div class="tab-pane fade" id="scanner" role="tabpanel">
+                            <h4 class="mb-4"><i class="fas fa-id-card me-2"></i> Escáner de Credencial</h4>
+                            
+                            <div class="scanner-container" id="scannerContainer">
+                                <i class="fas fa-camera fa-3x text-secondary mb-3"></i>
+                                <p>Haga clic para activar la cámara y escanear credencial</p>
+                            </div>
+                            
+                            <div class="card" id="scannerResult" style="display: none;">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0">Credencial Verificada</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="userData">
+                                        <!-- Los datos del usuario se mostrarán aquí -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Pestaña de Autorización -->
+                        <div class="tab-pane fade" id="authorize" role="tabpanel">
+                            <h4 class="mb-4"><i class="fas fa-check-circle me-2"></i> Autorizar Préstamos</h4>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Solicitante</th>
+                                            <th>Equipo</th>
+                                            <th>Fecha/Hora</th>
+                                            <th>Duración</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="loanRequests">
+                                        <!-- Las solicitudes se cargarán dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Pestaña de Historial -->
+                        <div class="tab-pane fade" id="history" role="tabpanel">
+                            <h4 class="mb-4"><i class="fas fa-history me-2"></i> Historial de Préstamos</h4>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>ID Préstamo</th>
+                                            <th>Solicitante</th>
+                                            <th>Equipo</th>
+                                            <th>Fecha Préstamo</th>
+                                            <th>Fecha Devolución</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="loanHistory">
+                                        <!-- El historial se cargará dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Pestaña de Equipos Prestados -->
+                        <div class="tab-pane fade" id="loaned" role="tabpanel">
+                            <h4 class="mb-4"><i class="fas fa-laptop me-2"></i> Equipos Prestados Actualmente</h4>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>ID Préstamo</th>
+                                            <th>Solicitante</th>
+                                            <th>Equipo</th>
+                                            <th>Fecha Préstamo</th>
+                                            <th>Fecha Devolución</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="currentLoans">
+                                        <!-- Los préstamos actuales se cargarán dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Soporte -->
+            <section id="soporte" class="mt-5">
+                <h2 class="section-title">Soporte Técnico</h2>
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-headset me-2"></i> ¿Necesitas ayuda?</h5>
+                        <p class="card-text">Si tienes problemas con el sistema o necesitas asistencia, contacta al área de soporte:</p>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><i class="fas fa-phone me-2"></i> Teléfono: (933) 130-1787</li>
+                            <li class="list-group-item"><i class="fas fa-envelope me-2"></i> Email: soporte@itsc.edu.mx</li>
+                            <li class="list-group-item"><i class="fas fa-clock me-2"></i> Horario: Lunes a Viernes de 8:00 am a 6:00 pm</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-light text-center">
+            <div class="container">
+                <p class="mb-0">Sistema de Préstamos ITSC &copy; 2023</p>
+                <p class="text-muted">Instituto Tecnológico Superior de Cajeme</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal para agregar equipo (admin) -->
+    <div class="modal fade" id="addEquipmentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-plus me-2"></i> Agregar Nuevo Equipo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addEquipmentForm">
+                        <div class="mb-3">
+                            <label for="equipoNombre" class="form-label">Nombre del equipo *</label>
+                            <input type="text" class="form-control" id="equipoNombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="equipoInventario" class="form-label">Número de inventario *</label>
+                            <input type="text" class="form-control" id="equipoInventario" required>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="equipoActivo" checked>
+                                <label class="form-check-label" for="equipoActivo">Equipo activo para préstamo</label>
+                            </div>
+                        </div>
+                        <div class="mb-3" id="razonInactivoContainer" style="display: none;">
+                            <label for="equipoRazon" class="form-label">Razón de inactividad</label>
+                            <textarea class="form-control" id="equipoRazon" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="addEquipment()">Agregar Equipo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Datos de ejemplo para simular la base de datos
+        let equipment = [
+            { id: 1, name: "Laptop HP EliteBook", inventoryNumber: "ITSC-LAP-001", active: true, reason: "", available: true },
+            { id: 2, name: "Proyector Epson", inventoryNumber: "ITSC-PRO-002", active: true, reason: "", available: false },
+            { id: 3, name: "Tableta gráfica Wacom", inventoryNumber: "ITSC-TAB-003", active: false, reason: "En mantenimiento", available: false },
+            { id: 4, name: "Cámara Canon EOS", inventoryNumber: "ITSC-CAM-004", active: true, reason: "", available: true }
+        ];
+
+        let loanRequests = [];
+        let currentLoans = [];
+        let loanHistory = [];
+        
+        // Información del usuario actual
+        let currentUser = null;
+
+        // Detectar tipo de usuario mientras escribe la contraseña
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const indicator = document.getElementById('userTypeIndicator');
+            
+            if (password.startsWith('TE') || password.startsWith('te')) {
+                indicator.textContent = 'Alumno';
+                indicator.className = 'user-type-badge badge bg-success';
+            } else if (password.startsWith('DC') || password.startsWith('dc')) {
+                indicator.textContent = 'Docente';
+                indicator.className = 'user-type-badge badge bg-primary';
+            } else if (password.startsWith('PI') || password.startsWith('pi')) {
+                indicator.textContent = 'Personal';
+                indicator.className = 'user-type-badge badge bg-warning';
+            } else if (password === 'admin') {
+                indicator.textContent = 'Administrador';
+                indicator.className = 'user-type-badge badge bg-danger';
+            } else {
+                indicator.textContent = 'Seleccione tipo';
+                indicator.className = 'user-type-badge badge bg-info';
+            }
+        });
+
+        // Función para manejar el login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                alert('Por favor, complete todos los campos.');
+                return;
+            }
+            
+            // Determinar el tipo de usuario según la contraseña
+            let userType, userName, userID;
+            
+            if (password.startsWith('TE') || password.startsWith('te')) {
+                userType = 'alumno';
+                userName = username;
+                userID = password;
+            } else if (password.startsWith('DC') || password.startsWith('dc')) {
+                userType = 'docente';
+                userName = username;
+                userID = password;
+            } else if (password.startsWith('PI') || password.startsWith('pi')) {
+                userType = 'personal';
+                userName = username;
+                userID = password;
+            } else if (password === 'admin') {
+                userType = 'admin';
+                userName = 'Administrador';
+                userID = 'admin';
+            } else {
+                alert('Contraseña no válida. Debe comenzar con TE (alumno), DC (docente), PI (personal) o ser "admin" (administrador).');
+                return;
+            }
+            
+            // Simular autenticación
+            if (password.length >= 4) {
+                // Guardar información del usuario
+                currentUser = {
+                    type: userType,
+                    name: userName,
+                    id: userID
+                };
+                
+                // Ocultar login y mostrar contenido principal
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                
+                // Actualizar interfaz según tipo de usuario
+                updateUIForUserType();
+                
+                // Si es administrador, mostrar panel de administración
+                if (userType === 'admin') {
+                    document.getElementById('adminPanel').style.display = 'block';
+                    loadAdminData();
+                }
+                
+                // Scroll a la sección de solicitud
+                document.getElementById('solicitud').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                alert('La contraseña debe tener al menos 4 caracteres.');
+            }
+        });
+
+        // Función para verificar disponibilidad de equipos
+        function checkAvailability() {
+            const equipoSelect = document.getElementById('equipo');
+            const availabilityResult = document.getElementById('availabilityResult');
+            
+            if (!equipoSelect.value) {
+                availabilityResult.style.display = 'none';
+                return;
+            }
+            
+            // Buscar el equipo seleccionado
+            const equipo = equipment.find(e => e.name.toLowerCase().includes(equipoSelect.value));
+            
+            if (equipo) {
+                availabilityResult.style.display = 'block';
+                if (equipo.available) {
+                    availabilityResult.className = 'availability-check available';
+                    availabilityResult.innerHTML = `<i class="fas fa-check-circle me-2"></i> Equipo disponible para préstamo`;
+                } else {
+                    availabilityResult.className = 'availability-check not-available';
+                    availabilityResult.innerHTML = `<i class="fas fa-times-circle me-2"></i> Equipo no disponible. ${equipo.reason || 'En préstamo actualmente'}`;
+                }
+            } else {
+                availabilityResult.style.display = 'none';
+            }
+        }
+
+        // Función para actualizar la UI según el tipo de usuario
+        function updateUIForUserType() {
+            if (!currentUser) return;
+            
+            // Actualizar información de bienvenida
+            document.getElementById('userWelcome').textContent = 'Bienvenido, ' + currentUser.name;
+            document.getElementById('userTypeBadge').textContent = currentUser.type.toUpperCase();
+            
+            // Actualizar información del usuario
+            document.getElementById('infoNombre').textContent = currentUser.name;
+            document.getElementById('infoTipo').textContent = currentUser.type;
+            document.getElementById('infoID').textContent = currentUser.id;
+            
+            // Mostrar/ocultar campos según el tipo de usuario
+            if (currentUser.type === 'alumno') {
+                document.getElementById('alumnoFields').style.display = 'block';
+                document.getElementById('docentePersonalFields').style.display = 'none';
+            } else {
+                document.getElementById('alumnoFields').style.display = 'none';
+                document.getElementById('docentePersonalFields').style.display = 'block';
+            }
+            
+            // Ocultar sección de admin para usuarios no administradores
+            if (currentUser.type !== 'admin') {
+                document.getElementById('admin').style.display = 'none';
+            } else {
+                document.getElementById('admin').style.display = 'block';
+            }
+        }
+
+        // Función para cerrar sesión
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            currentUser = null;
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('userTypeIndicator').textContent = 'Seleccione tipo';
+            document.getElementById('userTypeIndicator').className = 'user-type-badge badge bg-info';
+        });
+
+        // Toggle razón de inactividad
+        document.getElementById('equipoActivo').addEventListener('change', function() {
+            document.getElementById('razonInactivoContainer').style.display = this.checked ? 'none' : 'block';
+        });
+
+        // Cargar datos del admin
+        function loadAdminData() {
+            loadEquipment();
+            loadLoanRequests();
+            loadCurrentLoans();
+            loadLoanHistory();
+        }
+
+        // Cargar equipos
+        function loadEquipment() {
+            const equipmentList = document.getElementById('equipmentList');
+            equipmentList.innerHTML = '';
+            
+            equipment.forEach(item => {
+                const statusClass = item.active ? 'status-active' : 'status-inactive';
+                const statusText = item.active ? 'Activo' : 'Inactivo';
+                
+                equipmentList.innerHTML += `
+                    <div class="col-md-6">
+                        <div class="card equipment-card ${item.active ? '' : 'inactive'}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h5 class="card-title">${item.name}</h5>
+                                    <span class="status-badge ${statusClass}">${statusText}</span>
+                                </div>
+                                <p class="card-text">Número de inventario: ${item.inventoryNumber}</p>
+                                <p class="card-text">Disponible: ${item.available ? '<span class="text-success">Sí</span>' : '<span class="text-danger">No</span>'}</p>
+                                ${!item.active ? `<p class="card-text text-danger"><strong>Razón:</strong> ${item.reason}</p>` : ''}
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="editEquipment(${item.id})">Editar</button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteEquipment(${item.id})">Eliminar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Agregar equipo
+        function addEquipment() {
+            const name = document.getElementById('equipoNombre').value;
+            const inventoryNumber = document.getElementById('equipoInventario').value;
+            const active = document.getElementById('equipoActivo').checked;
+            const reason = document.getElementById('equipoRazon').value;
+            
+            if (!name || !inventoryNumber) {
+                alert('Por favor, complete todos los campos obligatorios.');
+                return;
+            }
+            
+            const newId = equipment.length > 0 ? Math.max(...equipment.map(e => e.id)) + 1 : 1;
+            equipment.push({
+                id: newId,
+                name,
+                inventoryNumber,
+                active,
+                available: active, // Por defecto, si está activo está disponible
+                reason: active ? '' : reason
+            });
+            
+            // Cerrar modal y actualizar lista
+            bootstrap.Modal.getInstance(document.getElementById('addEquipmentModal')).hide();
+            loadEquipment();
+            
+            alert('Equipo agregado correctamente.');
+        }
+
+        // Envío de solicitud de préstamo
+        document.getElementById('loanForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!currentUser) {
+                alert('Debe iniciar sesión primero.');
+                return;
+            }
+            
+            // Verificar disponibilidad del equipo
+            const equipoSelect = document.getElementById('equipo');
+            const equipo = equipment.find(e => e.name.toLowerCase().includes(equipoSelect.value));
+            
+            if (!equipo || !equipo.available) {
+                alert('El equipo seleccionado no está disponible para préstamo. Por favor, seleccione otro equipo.');
+                return;
+            }
+            
+            // Aquí iría la lógica para enviar la solicitud
+            alert('Solicitud enviada correctamente. Será revisada por el administrador.');
+            
+            // Simular agregar a solicitudes pendientes
+            const requestId = loanRequests.length + 1;
+            loanRequests.push({
+                id: requestId,
+                user: currentUser.name,
+                userId: currentUser.id,
+                userType: currentUser.type,
+                equipment: equipoSelect.options[equipoSelect.selectedIndex].text,
+                date: new Date().toLocaleString(),
+                status: 'pendiente'
+            });
+            
+            // Marcar equipo como no disponible
+            equipo.available = false;
+            
+            // Resetear formulario
+            this.reset();
+            
+            // Establecer fechas por defecto
+            setDefaultDates();
+            
+            // Ocultar resultado de disponibilidad
+            document.getElementById('availabilityResult').style.display = 'none';
+        });
+
+        // Cargar solicitudes de préstamo
+        function loadLoanRequests() {
+            const loanRequestsElement = document.getElementById('loanRequests');
+            loanRequestsElement.innerHTML = '';
+            
+            if (loanRequests.length === 0) {
+                loanRequestsElement.innerHTML = '<tr><td colspan="5" class="text-center">No hay solicitudes pendientes</td></tr>';
+                return;
+            }
+            
+            loanRequests.forEach(request => {
+                loanRequestsElement.innerHTML += `
+                    <tr>
+                        <td>${request.user} (${request.userType})</td>
+                        <td>${request.equipment}</td>
+                        <td>${request.date}</td>
+                        <td>4 horas</td>
+                        <td>
+                            <button class="btn btn-sm btn-success me-1" onclick="approveRequest(${request.id})">Aprobar</button>
+                            <button class="btn btn-sm btn-danger" onclick="rejectRequest(${request.id})">Rechazar</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Cargar préstamos actuales
+        function loadCurrentLoans() {
+            const currentLoansElement = document.getElementById('currentLoans');
+            currentLoansElement.innerHTML = '';
+            
+            if (currentLoans.length === 0) {
+                currentLoansElement.innerHTML = '<tr><td colspan="6" class="text-center">No hay equipos prestados actualmente</td></tr>';
+                return;
+            }
+            
+            currentLoans.forEach(loan => {
+                currentLoansElement.innerHTML += `
+                    <tr>
+                        <td>${loan.id}</td>
+                        <td>${loan.borrower}</td>
+                        <td>${loan.equipment}</td>
+                        <td>${loan.loanDate}</td>
+                        <td>${loan.returnDate}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="markReturned(${loan.id})">Marcar devuelto</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Cargar historial de préstamos
+        function loadLoanHistory() {
+            const loanHistoryElement = document.getElementById('loanHistory');
+            loanHistoryElement.innerHTML = '';
+            
+            if (loanHistory.length === 0) {
+                loanHistoryElement.innerHTML = '<tr><td colspan="6" class="text-center">No hay historial de préstamos</td></tr>';
+                return;
+            }
+            
+            loanHistory.forEach(loan => {
+                loanHistoryElement.innerHTML += `
+                    <tr>
+                        <td>${loan.id}</td>
+                        <td>${loan.borrower}</td>
+                        <td>${loan.equipment}</td>
+                        <td>${loan.loanDate}</td>
+                        <td>${loan.returnDate}</td>
+                        <td><span class="badge bg-success">Completado</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Simular funcionalidad de escáner
+        document.getElementById('scannerContainer').addEventListener('click', function() {
+            document.getElementById('scannerResult').style.display = 'block';
+            document.getElementById('userData').innerHTML = `
+                <div class="text-center">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <h5>Credencial verificada</h5>
+                    <p>Usuario: Juan Pérez Hernández</p>
+                    <p>Matrícula: 19131000</p>
+                    <p>Carrera: Ingeniería en Sistemas</p>
+                    <p>Estado: Activo</p>
+                </div>
+            `;
+        });
+
+        // Aprobar solicitud
+        function approveRequest(requestId) {
+            const request = loanRequests.find(req => req.id === requestId);
+            if (!request) return;
+            
+            // Generar código de préstamo
+            const loanCode = `PREST-${Math.floor(1000 + Math.random() * 9000)}`;
+            
+            // Mover a préstamos actuales
+            currentLoans.push({
+                id: currentLoans.length + 1,
+                borrower: request.user,
+                equipment: request.equipment,
+                loanDate: new Date().toLocaleString(),
+                returnDate: new Date(Date.now() + 4 * 60 * 60 * 1000).toLocaleString(), // 4 horas después
+                code: loanCode
+            });
+            
+            alert(`Solicitud ${requestId} aprobada. Se ha generado el código de préstamo: ${loanCode}`);
+            
+            // Eliminar de solicitudes pendientes
+            loanRequests = loanRequests.filter(req => req.id !== requestId);
+            loadLoanRequests();
+            loadCurrentLoans();
+        }
+
+        // Rechazar solicitud
+        function rejectRequest(requestId) {
+            const request = loanRequests.find(req => req.id === requestId);
+            if (!request) return;
+            
+            // Encontrar el equipo y marcarlo como disponible nuevamente
+            const equipo = equipment.find(e => e.name === request.equipment);
+            if (equipo) {
+                equipo.available = true;
+            }
+            
+            alert(`Solicitud ${requestId} rechazada.`);
+            
+            // Eliminar de solicitudes pendientes
+            loanRequests = loanRequests.filter(req => req.id !== requestId);
+            loadLoanRequests();
+        }
+
+        // Establecer fechas por defecto en el formulario
+        function setDefaultDates() {
+            const now = new Date();
+            const returnDate = new Date(now.getTime() + 2 * 60 * 60 * 1000); // 2 horas después
+            
+            document.getElementById('fechaEntrega').value = formatDateTime(now);
+            document.getElementById('fechaDevolucion').value = formatDateTime(returnDate);
+            document.getElementById('horas').value = 2;
+        }
+
+        function formatDateTime(date) {
+            return date.toISOString().slice(0, 16);
+        }
+
+        // Inicializar fechas al cargar la página
+        window.addEventListener('load', function() {
+            setDefaultDates();
+        });
+    </script>
+</body>
+</html>
